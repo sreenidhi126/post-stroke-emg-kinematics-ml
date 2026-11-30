@@ -1,0 +1,21 @@
+Participant,Group,Arm,Trials,EMG windows,Missing kinematic values
+HS01,healthy,DataULdom,30,1063,0
+HS02,healthy,DataULdom,30,1058,0
+HS03,healthy,DataULdom,30,848,0
+HS04,healthy,DataULdom,30,1203,21
+HS05,healthy,DataULdom,30,1086,7
+HS06,healthy,DataULdom,29,1106,0
+HS07,healthy,DataULdom,30,888,0
+HS08,healthy,DataULdom,30,849,0
+HS09,healthy,DataULdom,30,1252,0
+HS10,healthy,DataULdom,30,1032,0
+ST01,post-stroke,DataULpleg,30,2654,252
+ST02,post-stroke,DataULpleg,30,2250,0
+ST03,post-stroke,DataULpleg,30,1307,0
+ST04,post-stroke,DataULpleg,30,778,63
+ST05,post-stroke,DataULpleg,30,765,0
+ST06,post-stroke,DataULpleg,30,1029,0
+ST07,post-stroke,DataULpleg,30,1765,7
+ST08,post-stroke,DataULpleg,30,1234,0
+ST09,post-stroke,DataULpleg,30,1803,35
+ST10,post-stroke,DataULpleg,30,1170,0
