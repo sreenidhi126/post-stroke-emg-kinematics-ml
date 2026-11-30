@@ -1,0 +1,28 @@
+{
+  "DEMO_ST01": {
+    "source_participant": "ST01",
+    "arm": "DataULpleg",
+    "alpha_by_task": {
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.65,
+      "4": 0.0,
+      "5": -0.35,
+      "6": 0.0
+    },
+    "meaning": "alpha > 0: follow-up moved that fraction of the gap towards the healthy median (designed to improve); 0: same trials with small noise (designed: no change); < 0: moved away (designed to worsen)"
+  },
+  "DEMO_ST08": {
+    "source_participant": "ST08",
+    "arm": "DataULpleg",
+    "alpha_by_task": {
+      "1": 0.65,
+      "2": 0.65,
+      "3": 0.65,
+      "4": 0.0,
+      "5": -0.35,
+      "6": 0.0
+    },
+    "meaning": "alpha > 0: follow-up moved that fraction of the gap towards the healthy median (designed to improve); 0: same trials with small noise (designed: no change); < 0: moved away (designed to worsen)"
+  }
+}
