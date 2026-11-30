@@ -1,0 +1,62 @@
+Training stroke patients: ST02, ST03, ST04, ST05, ST06, ST07, ST09, ST10 + 10 healthy participants
+Test stroke patients:     ST01, ST08
+
+1. Modes and chosen algorithm
+-----------------------------
+Mode             Features  Chosen algorithm              Params                                      Threshold
+---------------  --------  ----------------------------  ------------------------------------------  ---------
+EMG only         84        Support Vector Machine (RBF)  {"C": 1.0}                                  0.7      
+Kinematics only  126       Random Forest                 {"max_depth": null, "min_samples_leaf": 1}  0.7      
+Combined         210       Logistic Regression           {"C": 10.0}                                 0.7      
+
+2. Cross-validated balanced accuracy (training people only, 4-fold grouped by person)
+-------------------------------------------------------------------------------------
+Mode             LR     RF     SVM    Chosen
+---------------  -----  -----  -----  ------
+EMG only         0.742  0.729  0.805  SVM   
+Kinematics only  0.679  0.724  0.723  RF    
+Combined         0.831  0.788  0.824  LR    
+
+3. Chosen model at the threshold, training cross-validation
+-----------------------------------------------------------
+Mode             Healthy recognised  Post-stroke detected
+---------------  ------------------  --------------------
+EMG only         89.0%               61.7%               
+Kinematics only  99.7%               18.8%               
+Combined         93.0%               67.5%               
+
+4a. Detection rate on the test patients (trials with p >= threshold)
+--------------------------------------------------------------------
+Mode             Both   ST01    ST08  
+---------------  -----  ------  ------
+EMG only         68.3%  100.0%  36.7% 
+Kinematics only  45.0%  73.3%   16.7% 
+Combined         93.3%  86.7%   100.0%
+
+4b. Detection rate per task (both test patients)
+------------------------------------------------
+Mode             T1     T2     T3      T4      T5      T6    
+---------------  -----  -----  ------  ------  ------  ------
+EMG only         50.0%  50.0%  100.0%  100.0%  60.0%   50.0% 
+Kinematics only  30.0%  50.0%  60.0%   20.0%   50.0%   60.0% 
+Combined         70.0%  90.0%  100.0%  100.0%  100.0%  100.0%
+
+5. Task verdicts (median probability of 5 trials; < threshold = Keep; * = filled values)
+----------------------------------------------------------------------------------------
+Patient  Mode             T1          T2           T3            T4           T5            T6         
+-------  ---------------  ----------  -----------  ------------  -----------  ------------  -----------
+ST01     EMG only         99% Change  90% Change   99% Change    99% Change   99% Change    100% Change
+ST01     Kinematics only  72% Change  85% Change   83% Change*   69% Keep     69% Keep*     84% Change 
+ST01     Combined         63% Keep    95% Change   100% Change*  100% Change  100% Change*  100% Change
+ST08     EMG only         16% Keep    25% Keep     79% Change    90% Change   38% Keep      52% Keep   
+ST08     Kinematics only  40% Keep    45% Keep     67% Keep      36% Keep     75% Change    56% Keep   
+ST08     Combined         95% Change  100% Change  100% Change   99% Change   100% Change   100% Change
+
+6. All 45 two-patient test splits
+---------------------------------
+Mode             Mean   Median
+---------------  -----  ------
+EMG only         63.6%  63.3% 
+Kinematics only  36.7%  40.0% 
+Combined         67.1%  70.0% 
+Combined > EMG in 22 splits, EMG > combined in 23, combined > kinematics in 40, combined ahead of EMG by >= 6 points in 19.

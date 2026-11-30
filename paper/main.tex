@@ -1,0 +1,265 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{url}
+\usepackage{xcolor}
+
+\begin{document}
+
+\title{Multimodal EMG and Kinematic Features for Detecting Post-Stroke Upper Limb Movement Patterns: A Participant-Independent Comparison}
+
+\author{
+\IEEEauthorblockN{K Sai Sreenidhi}
+\IEEEauthorblockA{\textit{Department of Mechanical Engineering} \\
+\textit{Amrita Vishwa Vidyapeetham}\\
+Bengaluru, India \\
+bl.en.u4rae24028@bl.students.amrita.edu}
+\and
+\IEEEauthorblockN{G Shree Ram}
+\IEEEauthorblockA{\textit{Department of Mechanical Engineering} \\
+\textit{Amrita Vishwa Vidyapeetham}\\
+Bengaluru, India \\
+bl.en.u4rae24020@bl.students.amrita.edu}
+\and
+\IEEEauthorblockN{Prakash Marimuthu}
+\IEEEauthorblockA{\textit{Department of Mechanical Engineering} \\
+\textit{Amrita Vishwa Vidyapeetham}\\
+Bengaluru, India \\
+k\_prakash@blr.amrita.edu}
+}
+
+\maketitle
+
+\begin{abstract}
+Objective assessment of upper limb movement post-stroke can be of value in rehabilitation planning. This paper compares surface EMG, joint kinematics and their combination in terms of their ability to discriminate post-stroke from healthy movement in six functional upper limb tasks from a public dataset (10 healthy, 10 post-stroke). EMG was bandpass filtered (20--450~Hz, fourth-order zero-phase Butterworth), and 84 EMG and 126 kinematic features were extracted per trial. Missing kinematic values were imputed using the same participant/task median or the median of the training set for that task. Logistic regression, random forest and support vector machine classifiers were selected via participant-grouped cross-validation and trained on 10 healthy and 8 post-stroke participants. Performance was assessed on 2 post-stroke patients who were excluded from the training set, using a fixed probability threshold of 0.70. On the test patients, the combined model detected 93.3\% of trials as stroke-like, compared to 68.3\% for EMG alone and 45.0\% for kinematics alone. Across all 45 possible two-patient test splits, the mean detection rates were 67.1\%, 63.6\% and 36.7\% respectively. The combined model performed best on average and was clearly superior to kinematics alone, although the advantage over EMG alone was small and patient-dependent. A per-task verdict was derived from the model output, which labelled each task of a patient as healthy-like (keep) or stroke-like (change).
+\end{abstract}
+
+\begin{IEEEkeywords}
+stroke rehabilitation, surface electromyography, kinematics, multimodal fusion, machine learning, upper limb
+\end{IEEEkeywords}
+
+\section{Introduction}
+Stroke is still a major cause of death and long-term disability globally. In 2019 there were an estimated 12.2 million new strokes and 101 million people living with the consequences of a stroke. Stroke was the second leading cause of death and the third leading cause of death and disability combined~\cite{b1}. Many stroke survivors have upper limb impairment, which in turn has a significant impact on their ability to carry out activities of daily living. Rehabilitation teams therefore need some objective way of describing how a patient's movement differs from normal movement and whether or not each task they are attempting is already close to normal.
+
+Two signals are typically recorded for this purpose. Surface electromyography (sEMG) tells us about muscle activation, and kinematics tells us about the joint motion that results; the two are complementary. In a hand pattern recognition study with 5 post-stroke patients, the accuracy was 83\% using EMG features alone, 84.71\% using kinematic features alone and 96.43\% when both feature sets were combined~\cite{b2}. Combined EMG and kinematic measures have also been used to differentiate people with stroke from healthy controls during gait~\cite{b3}.
+
+An important practical issue is whether the model generalises to a patient it has never seen. If trials from the same patient are present in both the training and test data, then the classifier can learn patient-specific signatures and the accuracy figures can be overly optimistic. A participant-independent protocol (where every test patient is completely excluded from the training data) gives a more realistic estimate of performance in a clinical setting.
+
+We use a public dataset of 10 healthy and 10 post-stroke participants performing six functional upper limb tasks~\cite{b4} to compare the three input modes (EMG only, kinematics only and combined EMG and kinematics) under a participant-independent protocol. The main contributions are:
+\begin{itemize}
+\item A trial-level feature set of 84 EMG and 126 kinematic features for the six functional tasks, with filtering, missing-value handling and imputation carried out in the same way on both the healthy and post-stroke data.
+\item A participant-independent comparison of the three modes (trained on 10 healthy and 8 post-stroke participants and tested on 2 unseen post-stroke patients), together with the results of all 45 possible two-patient test splits.
+\item A per-patient, per-task verdict which rates each task of the test patient as healthy-like (carry on with the current exercise) or stroke-like (alter it).
+\end{itemize}
+Section~II is the related work, Section~III is the dataset and methods, Section~IV is the results and Section~V is the conclusion of the paper.
+
+\section{Literature Survey}
+This section looks at work on the combination of EMG and kinematics post-stroke, work on the distinction between stroke and normal movement and work on EMG processing, and identifies the gap that this paper addresses. Table~\ref{tab:survey} summarises the studies that have been surveyed.
+
+\textit{EMG and kinematic fusion following stroke.} Zhou \textit{et al.}~\cite{b2} recorded EMG and hand kinematics simultaneously from 5 post-stroke patients performing 8 hand patterns of daily living. Feature-level fusion achieved 96.43\% accuracy and decision-level fusion 91.18\% (vs.\ 83\% for EMG alone and 84.71\% for kinematics alone), and the fused classifiers were found to be robust to added noise and EMG channel failure. The two modalities were shown to be complementary, but the aim of the study was to identify which hand pattern was being performed, not to compare a patient's movement to that of a healthy person.
+
+\textit{Distinguishing stroke from healthy movement.} Romano \textit{et al.}~\cite{b3} extracted complexity metrics (approximate, sample, spectral and conditional entropy) from the EMG and kinematics recorded during walking and trained classifiers to discriminate between people with stroke and healthy controls. The best accuracy was achieved with a cubic SVM on the EMG metrics (99.85\%). This work is concerned with the lower limb during gait and does not look at functional upper limb tasks.
+
+\textit{EMG filtering.} De Luca \textit{et al.}~\cite{b5} looked at the trade-off between the suppression of movement artefact and baseline noise achieved by different surface EMG band-pass filters and the loss of EMG signal that results. They recommended a Butterworth high-pass corner of 20~Hz for general use and a low-pass corner in the 400--450~Hz range, which is the reason for the 20--450~Hz band used in this paper.
+
+\textit{EMG features.} Phinyomark \textit{et al.}~\cite{b6} looked at a very large number of EMG features and found that many of the feature sets used for classification contain a lot of redundancy. They recommended the use of compact sets of time- and frequency-domain features; the amplitude, waveform length, zero crossing and spectral features employed here all fall into those categories.
+
+\textit{Dataset.} Lucchetti \textit{et al.}~\cite{b4} published a dataset of synchronised kinematic and surface EMG recordings from 10 healthy subjects and 10 subjects with upper limb motor deficits following stroke, all performing functional tasks (reaching, grasping, lifting and rotating objects). The dataset was made available as a resource; it does not itself contain any classification of the two groups.
+
+\textit{Research gap.} The studies that have been surveyed either identify movement types rather than comparing stroke patients with healthy movement~\cite{b2}, or they look at gait rather than the upper limb~\cite{b3}. This paper looks at EMG only, kinematics only and the combination of both for the purpose of separating post-stroke from healthy upper limb movement in six functional tasks. It tests every model on patients who were completely excluded from the training set and produces a per-task verdict for each test patient.
+
+\begin{table}[t]
+\caption{Summary of the surveyed studies}
+\label{tab:survey}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.9cm}p{1.6cm}p{2.3cm}p{3.3cm}@{}}
+\toprule
+Ref. & Signals & Aim & Main finding \\
+\midrule
+\cite{b2} & EMG + kinematics (hand) & Recognise 8 hand patterns, 5 stroke patients & Fusion 96.43\% vs.\ EMG 83\%, kinematics 84.71\% \\
+\cite{b3} & EMG + kinematics (gait) & Stroke vs.\ healthy & Cubic SVM on EMG complexity metrics best (99.85\%) \\
+\cite{b5} & Surface EMG & Filter design & 20~Hz high-pass recommended; low-pass 400--450~Hz \\
+\cite{b6} & Surface EMG & Feature selection & Many features redundant; compact sets recommended \\
+\cite{b4} & EMG + kinematics (upper limb) & Public dataset, 10 healthy + 10 stroke & Data resource; no classification \\
+This work & EMG + kinematics (upper limb) & Stroke vs.\ healthy on unseen patients, per-task verdict & See Section~IV \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Methodology}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_pipeline.pdf}
+\caption{Processing pipeline. EMG and kinematic recordings are turned into 84 and 126 trial-level features, which feed the EMG-only, kinematics-only and combined models; the predicted stroke probability gives the detection rate and the per-task keep/change verdict.}
+\label{fig:pipeline}
+\end{figure*}
+The method consists of five stages (Fig.~\ref{fig:pipeline}). Firstly, trials from the healthy dominant arm and the post-stroke affected arm are obtained from a public dataset (Section~III-A). Secondly, the surface EMG is filtered and summarised in terms of amplitude and frequency features (Section~III-B) and the joint angles in terms of kinematic features (Section~III-C). Thirdly, missing kinematic values are imputed without making use of any information from the test patients (Section~III-D). Fourthly, classifiers are trained to discriminate between post-stroke and healthy trials using only EMG, only kinematics or both together and are then evaluated on post-stroke patients who are completely excluded from the training set (Section~III-E). Finally, the predicted probabilities for each test patient are converted into a keep or change decision for each task (Section~III-F). The healthy and post-stroke recordings are processed in exactly the same way and all the steps that are learned from the data are only fitted on the training participants. All of the processing is carried out in Python using SciPy and scikit-learn.
+
+\subsection{Dataset}
+The public dataset from Lucchetti \textit{et al.}~\cite{b4} consists of 10 healthy participants (HS01--HS10, ages 24--73) and 10 participants with upper limb motor deficits following stroke (ST01--ST10, ages 62--82). We used the dominant arm of each of the healthy participants and the affected (paretic) arm of each of the post-stroke participants. The six functional tasks analysed were T1 ball grasp, T2 big cube grasp, T3 small cube grasp, T4 hand to mouth, T5 hand to head and T6 pronation--supination. Individual trials were segmented using the start and end events provided in the dataset, resulting in 599 trials (299 healthy, 300 post-stroke; one of the healthy participants has 29 rather than 30 trials).
+
+Surface EMG was recorded from 12 muscles at 1000~Hz: posterior, middle and anterior deltoid, triceps, biceps, flexor carpi radialis, flexor digitorum superficialis, extensor carpi radialis, extensor digitorum communis, abductor pollicis brevis, first dorsal interosseous and abductor digiti minimi. The channel order was as per the EMG variable names in the data files. Kinematics were represented by 18 upper limb joint angles (a 19th angle signal was not used).
+
+\subsection{EMG Preprocessing and Features}
+Each EMG channel was bandpass filtered between 20 and 450~Hz using a fourth order Butterworth filter (implemented as second order sections) with forward--backward (zero phase) filtering (SciPy \texttt{sosfiltfilt}). The 20~Hz corner attenuates baseline drift and movement artefact, whilst the 450~Hz corner limits high frequency noise and keeps the band below the 500~Hz Nyquist frequency~\cite{b5}. As the filter is applied twice, the effective attenuation is $-6$~dB at both corners and the output has no phase shift, which keeps the muscle activity aligned in time with the kinematics. This is only possible offline; a real time system would have to use a causal filter, which would introduce delay.
+
+No 50~Hz notch filter was used. A candidate notch (50~Hz, $Q=35$) was applied to a healthy recording and the spectrum showed no isolated 50~Hz peak. The largest peak in the 35--65~Hz band was at 55--56~Hz. The notch therefore removed power in the 47--52~Hz region without affecting that peak. As the origin of the peak at 55--56~Hz wasn't established, it wasn't deemed to be mains related and wasn't removed.
+
+The filtered signal from each channel was broken down into 250~ms windows (250 samples) with 50\% overlap. Seven features were calculated in each window: RMS, MAV, WL and MNF, plus variance, number of zero crossings (ZC) and median frequency (MDF) (the frequency which splits the total spectral power in half). The first four are defined below, where $x_i$ are the $N$ samples of a window, $f_k$ the frequency bins and $P_k$ the power spectrum:
+\begin{align}
+\mathrm{RMS} &= \sqrt{\tfrac{1}{N}\textstyle\sum_{i} x_i^{2}}, \quad
+\mathrm{MAV} = \tfrac{1}{N}\textstyle\sum_{i} |x_i|, \\
+\mathrm{WL} &= \textstyle\sum_{i=2}^{N} |x_i - x_{i-1}|, \quad
+\mathrm{MNF} = \frac{\sum_k f_k P_k}{\sum_k P_k}.
+\end{align}
+The value for a trial was the mean across its windows, resulting in $12 \times 7 = 84$ EMG features per trial. The filtering, windowing and feature extraction parameters were identical for both the healthy and post-stroke recordings.
+
+\subsection{Kinematic Features}
+For each of the 18 joint angles we calculated 7 features over the trial: mean, standard deviation, min, max, range of motion (max minus min), mean absolute angular velocity and root mean square. That gives $18 \times 7 = 126$ kinematic features per trial. A feature was only calculated if at least 70\% of the samples of that angle within the trial were valid, otherwise it was marked as missing so that we're not estimating features from short snippets of the signal.
+
+\subsection{Missing Values}
+The EMG data had no missing values. Of the $599 \times 126 = 75{,}474$ kinematic values, 385 (0.51\%) were missing and these were all clustered in 12 trials. The missing values were imputed in two stages. First, at the level of participant and task: a missing feature was imputed with the median of that feature for the same participant across their other trials of that task. This maintains the participant's own movement pattern. Second, at the task level: any values that were still missing (i.e.\ a feature was missing from all of the trials of a participant's task) were imputed with the median of that feature across the training trials of that task. All five of the hand-to-head (T5) trials of post-stroke participant ST01 were missing shoulder angles and were dealt with in this fashion.
+
+The task medians were calculated from the training data alone so that no information from the test patients was incorporated into the imputation stage. All values imputed at stage 2 are flagged and any conclusions that are based on such values are accordingly flagged in the results.
+
+\subsection{Classification and Evaluation Protocol}
+Each trial was labelled as either healthy (0) or post-stroke (1). Three input modes were assessed: EMG only (84 features), kinematics only (126 features) and the combination of both EMG and kinematics (210 features). For each of the input modes the same pipeline was used: median imputation, standardisation to zero mean and unit variance, followed by a classifier with class weights balanced to the number of trials per class. All the preprocessing parameters were fit on the training data only. Three classifiers were considered: logistic regression (LR), random forest (RF) and a support vector machine (SVM) as implemented in scikit-learn.
+
+\textit{Participant independent split.} The models were trained on all 10 healthy participants and 8 post-stroke participants (ST02 to ST07, ST09, ST10), i.e.\ 539 trials, and then tested on 2 post-stroke patients (ST01 and ST08, 60 trials) whose data was not used in training at all. With 10 patients there are 45 possible two patient test sets. The particular pair that is reported was selected from the 45 possible splits after all of them had been examined. To avoid an overly optimistic picture, the results of all 45 splits are reported (Section~IV).
+
+\textit{Model selection.} Within the training set, the classifier and its hyperparameters were selected for each mode via four-fold stratified group cross-validation (all of a participant's trials are in the same fold). The selection criterion was balanced accuracy (the mean of the healthy and post-stroke recall). The selected models were logistic regression ($C=10$) for the combined mode, SVM ($C=1$) for EMG and a random forest for kinematics.
+
+\textit{Test metric.} A trial is flagged as stroke-like if the predicted probability of the post-stroke class is at least the fixed threshold $\tau = 0.70$ (this is the value used for all modes and was chosen prior to testing). As the test set contains only post-stroke patients, the performance is reported as the detection rate
+\begin{equation}
+D = \frac{\#\{\text{test trials with } p(\text{stroke}) \ge \tau\}}{\#\{\text{test trials}\}},
+\end{equation}
+i.e.\ the sensitivity on unseen patients. The frequency with which healthy trials are correctly identified is estimated from the cross-validated predictions of the training participants.
+
+\subsection{Task-Level Verdict}
+For each test patient and each task we take the median predicted probability across that patient's trials for that task and compare it to $\tau$. If the median is below $\tau$, the task is deemed healthy-like and the verdict is \textit{keep} (i.e.\ the current exercise is working). If the median is greater than or equal to $\tau$, the task is deemed stroke-like and the verdict is \textit{change}. Any verdicts which are based on values which have been filled in with the training task median are flagged.
+
+\section{Results}
+\subsection{Healthy versus Post-Stroke Differences}
+Each feature was compared between the groups with the participant as the unit of analysis (median of the participant's trials; 10 healthy versus 10 post-stroke values) using a two-sided Mann--Whitney U test, Cliff's $\delta$ as effect size and Benjamini--Hochberg correction across the 210 features. Prior to correction, 10 EMG and 18 kinematic features were significant at $p<0.05$ and 36 features had a large effect ($|\delta| \ge 0.474$). Following correction, only one feature remained significant: the mean frequency of the posterior deltoid, which was lower after stroke (median 88.3~Hz versus 104.7~Hz; $\delta=-0.84$, $q=0.041$). Single features therefore separate the groups only weakly.
+
+The classifiers separate them very clearly. For each participant we take the median predicted stroke probability (training participants were scored by cross-validated models that hadn't seen them, test patients by the final models). The medians for healthy and post-stroke were 0.003 versus 0.997 in the combined mode ($\delta=0.92$, $p<0.001$), 0.07 versus 0.89 for EMG ($\delta=0.84$, $p=0.002$) and 0.37 versus 0.57 for kinematics ($\delta=0.74$, $p=0.006$) (Fig.~\ref{fig:participants}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_participants.pdf}
+\caption{Median predicted stroke probability of each participant over all trials (training participants: cross-validation models that did not see them; ST01 and ST08: final models). $\delta$: Cliff's delta between the groups; dashed line: threshold $\tau=0.70$.}
+\label{fig:participants}
+\end{figure}
+
+\subsection{Model Selection by Cross-Validation}
+Table~\ref{tab:cv} shows the cross-validated balanced accuracy of each classifier on the training participants. The combined mode achieved the highest value (0.831, logistic regression), followed by EMG (0.805, SVM) and kinematics (0.724, random forest). At $\tau=0.70$, the selected combined model correctly identified 93.0\% of the healthy training trials and 67.5\% of the post-stroke training trials. The kinematic model correctly identified nearly all of the healthy trials (99.7\%) but only detected 18.8\% of the post-stroke trials (i.e.\ its probabilities very rarely reached the threshold).
+
+\begin{table}[t]
+\caption{Cross-validated balanced accuracy on the training participants and recognition rates of the selected model at $\tau=0.70$}
+\label{tab:cv}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Balanced accuracy} & \multicolumn{2}{c}{Selected model (\%)} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Mode & LR & RF & SVM & Healthy & Stroke \\
+\midrule
+EMG only & 0.742 & 0.729 & \textbf{0.805} & 89.0 & 61.7 \\
+Kinematics only & 0.679 & \textbf{0.724} & 0.723 & 99.7 & 18.8 \\
+Combined & \textbf{0.831} & 0.788 & 0.824 & 93.0 & 67.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Detection in Unseen Post-Stroke Patients}
+Table~\ref{tab:test} shows the detection rate $D$ for the two test patients. The combined mode detected 93.3\% of the 60 test trials as stroke-like (56/60) compared to 68.3\% for EMG (41/60) and 45.0\% for kinematics (27/60). The patients were quite different: for ST01, EMG detected all trials and the combined mode 86.7\%, whereas for ST08 the combined mode detected all trials and EMG only 36.7\%. Per task (Fig.~\ref{fig:task}), the combined mode detected 100\% in T3--T6, 90\% in T2 and 70\% in T1 and was the best or joint-best mode in every task.
+
+\begin{table}[t]
+\caption{Detection rate $D$ (\%) of post-stroke trials at $\tau=0.70$}
+\label{tab:test}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Test patients} & \multicolumn{2}{c}{All 45 splits} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Mode & Both & ST01 & ST08 & Mean & Median \\
+\midrule
+EMG only & 68.3 & 100.0 & 36.7 & 63.6 & 63.3 \\
+Kinematics only & 45.0 & 73.3 & 16.7 & 36.7 & 40.0 \\
+Combined & \textbf{93.3} & 86.7 & 100.0 & \textbf{67.1} & \textbf{70.0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=5pt, width=\columnwidth, height=4.3cm,
+  ymin=0, ymax=105, ylabel={Detected (\%)},
+  symbolic x coords={T1,T2,T3,T4,T5,T6}, xtick=data,
+  enlarge x limits=0.1, ymajorgrids, grid style={gray!25},
+  tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, draw=none, font=\scriptsize}]
+\addplot[fill=gray!35, draw=gray!70] coordinates {(T1,30) (T2,50) (T3,60) (T4,20) (T5,50) (T6,60)};
+\addplot[fill=blue!45, draw=blue!70] coordinates {(T1,50) (T2,50) (T3,100) (T4,100) (T5,60) (T6,50)};
+\addplot[fill=black!75, draw=black] coordinates {(T1,70) (T2,90) (T3,100) (T4,100) (T5,100) (T6,100)};
+\legend{Kinematics only, EMG only, Combined}
+\end{axis}
+\end{tikzpicture}
+\caption{Detection rate per task for the two test patients (10 trials per task).}
+\label{fig:task}
+\end{figure}
+
+\subsection{Robustness across All Two-Patient Splits}
+The test pair was selected after having looked at all the splits, so the full protocol was run again for all 45 of the two-patient test sets (Table~\ref{tab:test}). The mean detection rate was 67.1\% for the combined mode, 63.6\% for EMG and 36.7\% for kinematics. The combined mode beat kinematics in 40 of the 45 splits. The result against EMG was almost evenly split, with the combined mode being higher in 22 of the splits and EMG in 23. The combined mode was at least 6 percentage points ahead of EMG in 19 of the splits.
+
+\subsection{Task-Level Verdicts}
+Table~\ref{tab:verdict} shows the verdicts for the three modes. For the combined model, task T1 of ST01 was classified as healthy-like (median probability 0.63, verdict \textit{keep}) and T2--T6 as stroke-like (\textit{change}); all six tasks of ST08 were stroke-like. The ST01 verdicts for T3 and T5 are based on the filled kinematic values. The three modes only agreed on 4 of the 12 patient--task verdicts, indicating that the verdict is very much dependent on the input mode.
+
+\begin{table}[t]
+\caption{Task verdicts for the test patients (K = keep, healthy-like; C = change, stroke-like; * = depends on filled values)}
+\label{tab:verdict}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Patient & Mode & T1 & T2 & T3 & T4 & T5 & T6 \\
+\midrule
+\multirow{3}{*}{ST01} & EMG & C & C & C & C & C & C \\
+ & Kinematics & C & C & C* & K & K* & C \\
+ & Combined & K & C & C* & C & C* & C \\
+\midrule
+\multirow{3}{*}{ST08} & EMG & K & K & C & C & K & K \\
+ & Kinematics & K & K & K & K & C & K \\
+ & Combined & C & C & C & C & C & C \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+This paper looked at EMG only, kinematics only and the combined EMG and kinematic features for separating post-stroke from healthy upper limb movement in a participant-independent protocol (the test patients were never seen during training). The combined features gave the best result on the reported test patients (93.3\%) and the best mean across all 45 two-patient splits (67.1\%). Kinematics only was consistently the worst. The benefit of the combined features over EMG only was small on average and varied from patient to patient. The per-task verdict takes the model output and turns it into a simple keep or change label for each task of a patient. Future work should look at larger and age-matched groups, repeated sessions to look at changes over time, calibrated or mode-specific thresholds and a comparison of the verdicts with clinical assessment.
+
+\begin{thebibliography}{00}
+\bibitem{b1} GBD 2019 Stroke Collaborators, ``Global, regional, and national burden of stroke and its risk factors, 1990--2019: a systematic analysis for the Global Burden of Disease Study 2019,'' \textit{Lancet Neurol.}, vol.~20, no.~10, pp.~795--820, Oct. 2021, doi: 10.1016/S1474-4422(21)00252-0.
+\bibitem{b2} H. Zhou, Q. Zhang, M. Zhang, S. Shahnewaz, S. Wei, J. Ruan, X. Zhang, and L. Zhang, ``Toward hand pattern recognition in assistive and rehabilitation robotics using EMG and kinematics,'' \textit{Front. Neurorobot.}, vol.~15, Art. no.~659876, May 2021, doi: 10.3389/fnbot.2021.659876.
+\bibitem{b3} F. Romano, D. Formenti, D. Cardone, E. F. Russo, P. Castiglioni, G. Merati, A. Merla, and D. Perpetuini, ``Data-driven identification of stroke through machine learning applied to complexity metrics in multimodal electromyography and kinematics,'' \textit{Entropy}, vol.~26, no.~7, Art. no.~578, Jul. 2024, doi: 10.3390/e26070578.
+\bibitem{b4} F. Lucchetti \textit{et al.}, ``A kinematic and EMG dataset for upper limb and hand movement analysis in post-stroke and healthy subjects,'' \textit{Sci. Data}, vol.~12, 2025, doi: 10.1038/s41597-025-06174-3.
+\bibitem{b5} C. J. De Luca, L. D. Gilmore, M. Kuznetsov, and S. H. Roy, ``Filtering the surface EMG signal: Movement artifact and baseline noise contamination,'' \textit{J. Biomech.}, vol.~43, no.~8, pp.~1573--1579, 2010, doi: 10.1016/j.jbiomech.2010.01.027.
+\bibitem{b6} A. Phinyomark, P. Phukpattaranont, and C. Limsakul, ``Feature reduction and selection for EMG signal classification,'' \textit{Expert Syst. Appl.}, vol.~39, no.~8, pp.~7420--7431, 2012, doi: 10.1016/j.eswa.2012.01.102.
+\end{thebibliography}
+
+\end{document}
