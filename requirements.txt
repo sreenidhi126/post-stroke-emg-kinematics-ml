@@ -1,0 +1,14 @@
+# Models and results (code/models) - these exact versions reproduced the reported results
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.1
+joblib==1.6.0
+
+# Preprocessing scripts (code/preprocessing) - plots only
+matplotlib
+
+# Website (code/website)
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
