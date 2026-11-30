@@ -1,0 +1,32 @@
+{
+  "built_utc": "2026-11-21T04:11:12+00:00",
+  "kinematic_valid_fraction_threshold": 0.7,
+  "excluded_angles": [
+    19
+  ],
+  "n_trials": 599,
+  "n_participants": 20,
+  "trials_by_collection": {
+    "DataULpleg": 300,
+    "DataULdom": 299
+  },
+  "missing_feature_values": 385,
+  "sources": {
+    "primary": {
+      "file": "matched_trials/primary_combined_dataset.csv",
+      "sha256": "29ec1353d073007aa6b2f498a99ed4da350ba0ac68a64e0ebcbf2c8ceeb2ac39"
+    },
+    "emg_trial": {
+      "file": "emg_features/emg_trial_features.csv",
+      "sha256": "044864e19aaf38520d53c6c8844883ed182d7a22e837bc494d6d8d734767e57d"
+    },
+    "emg_window": {
+      "file": "emg_features/emg_window_features.csv",
+      "sha256": "3c3c962c9bfc39b385dc8f197e05d3327fbe6ffda11e0481751bd6849642cdbf"
+    },
+    "kin_quality": {
+      "file": "threshold/threshold_70/kinematic_signal_quality.csv",
+      "sha256": "628cd919ba5bd418f341ab0152b509856c32a1907bf173b51440b3e951e4f760"
+    }
+  }
+}

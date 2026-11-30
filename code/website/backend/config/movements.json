@@ -1,0 +1,137 @@
+{
+  "_note": "TaskIndex is the 1-based position of each task inside s.<GroupCollection> in the MATLAB files (see extract_kinematic_features_70.py: enumerate(tasks, start=1)). The MATLAB Task name field is a corrupted MCOS object, so the names below come from the project owner's mapping and have NOT been verified against the dataset documentation. Set mapping_verified to true only after checking.",
+  "mapping_verified": false,
+  "movements": [
+    {
+      "task_index": 1,
+      "code": "BA",
+      "name": "Ball grasp",
+      "short": "Grasp a ball"
+    },
+    {
+      "task_index": 2,
+      "code": "BC",
+      "name": "Big-cube grasp",
+      "short": "Grasp a large cube"
+    },
+    {
+      "task_index": 3,
+      "code": "SC",
+      "name": "Small-cube grasp",
+      "short": "Grasp a small cube"
+    },
+    {
+      "task_index": 4,
+      "code": "HM",
+      "name": "Hand-to-mouth",
+      "short": "Bring the hand to the mouth"
+    },
+    {
+      "task_index": 5,
+      "code": "HH",
+      "name": "Hand-to-head",
+      "short": "Bring the hand to the head"
+    },
+    {
+      "task_index": 6,
+      "code": "PS",
+      "name": "Pronation–supination",
+      "short": "Rotate a tube (forearm rotation)"
+    }
+  ],
+  "channel_labels_verified": true,
+  "emg_channel_labels": {
+    "1": "Posterior deltoid",
+    "2": "Mediolateral deltoid",
+    "3": "Anterior deltoid",
+    "4": "Triceps",
+    "5": "Biceps",
+    "6": "Flexor carpi radialis",
+    "7": "Flexor digitorum superficialis",
+    "8": "Extensor carpi radialis",
+    "9": "Extensor digitorum communis",
+    "10": "Abductor pollicis brevis",
+    "11": "First dorsal interosseous",
+    "12": "Abductor digiti minimi"
+  },
+  "angle_labels_verified": true,
+  "angle_labels": {
+    "1": "ScapFlx",
+    "2": "ScapLatBend",
+    "3": "ScapRot",
+    "4": "ShoulderFlx",
+    "5": "ShoulderAdd",
+    "6": "ShoulderRot",
+    "7": "ElbowFlx",
+    "8": "ElbowAdd",
+    "9": "ElbowRot",
+    "10": "WristFlx",
+    "11": "WristUlnDev",
+    "12": "WristPron",
+    "13": "TIPF",
+    "14": "TAP",
+    "15": "TAB",
+    "16": "MCPF2",
+    "17": "PIPF2",
+    "18": "MCPF5"
+  },
+  "angle_descriptions": {
+    "1": "Scapula flexion",
+    "2": "Scapula lateral bend",
+    "3": "Scapula rotation",
+    "4": "Shoulder flexion",
+    "5": "Shoulder adduction",
+    "6": "Shoulder rotation",
+    "7": "Elbow flexion",
+    "8": "Elbow adduction",
+    "9": "Elbow rotation",
+    "10": "Wrist flexion",
+    "11": "Wrist ulnar deviation",
+    "12": "Wrist pronation",
+    "13": "Thumb IP flexion",
+    "14": "Thumb abduction (TAP)",
+    "15": "Thumb abduction (TAB)",
+    "16": "Index MCP flexion",
+    "17": "Index PIP flexion",
+    "18": "Little-finger MCP flexion"
+  },
+  "angle_regions": {
+    "1": "scapula",
+    "2": "scapula",
+    "3": "scapula",
+    "4": "shoulder",
+    "5": "shoulder",
+    "6": "shoulder",
+    "7": "elbow",
+    "8": "elbow",
+    "9": "elbow",
+    "10": "wrist",
+    "11": "wrist",
+    "12": "wrist",
+    "13": "thumb",
+    "14": "thumb",
+    "15": "thumb",
+    "16": "index",
+    "17": "index",
+    "18": "little"
+  },
+  "angle_labels_source": "Angle names Angle1-Angle18 supplied by the project owner (project prompt, 2026-11-19). Descriptions and joint regions are derived from those names. Sign conventions and zero positions are not documented here.",
+  "angle_units": "degrees (assumed from value ranges; not documented)",
+  "emg_channel_segments": {},
+  "_emg_channel_segments_note": "Fill only from verified electrode placement, e.g. {\"1\": {\"muscle\": \"...\", \"segment\": \"upperArm\"}}. Empty = channels are not drawn on the 3D arm.",
+  "emg_channel_codes": {
+    "1": "DELPOS",
+    "2": "DELML",
+    "3": "DELANT",
+    "4": "TRICP",
+    "5": "BICEP",
+    "6": "FLXCRR",
+    "7": "FLXDIGS",
+    "8": "EXTCRR",
+    "9": "EXTDIGC",
+    "10": "ABDPOL",
+    "11": "FDORS",
+    "12": "ADDMIG"
+  },
+  "emg_channel_labels_source": "Order of EmgVarName in the MATLAB file (s(1).DataULdom(1).EmgVarName, HS01), checked by the project owner on 2026-11-26; muscle names from Lucchetti et al., Sci Data 12:1904 (2025). Assumes the same order in every file and that feature extraction kept this order (Ch1 = first EmgVarName)."
+}
